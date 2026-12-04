@@ -170,10 +170,14 @@ export default function HeroNetwork({ children }: { children: ReactNode }) {
   });
 
   return (
-    <div ref={frame} className="hero-network-frame" data-running={running}>
+    <div
+      ref={frame}
+      id={networkId}
+      className="hero-network-frame"
+      data-running={running}
+    >
       <div className="hero-network-art" aria-hidden="true">
         <svg
-          id={networkId}
           className="hero-network-svg"
           viewBox="0 0 1440 680"
           preserveAspectRatio="xMidYMid slice"
@@ -222,7 +226,7 @@ export default function HeroNetwork({ children }: { children: ReactNode }) {
             ) : (
               <Pause size={16} aria-hidden="true" />
             )}
-            {userPaused ? "Resume background" : "Pause background"}
+            {userPaused ? "Resume animation" : "Pause animation"}
           </button>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-vi.mock("./_core/llm", () => ({ invokeLLM: vi.fn(), safeLLMDiagnostic: () => "OpenRouter invalid_output" }));
-import { invokeLLM } from "./_core/llm";
+vi.mock("./_core/llm", async importOriginal => ({ ...await importOriginal<typeof import("./_core/llm")>(), invokeLLM: vi.fn() }));
+import { invokeLLM, LLMError } from "./_core/llm";
 import { scamAnalyzerRouter } from "./scamAnalyzer";
 import { resetPublicAiRateLimitForTests } from "./aiSafety";
 const llm = vi.mocked(invokeLLM);
@@ -14,7 +14,7 @@ describe("scamAnalyzer.analyze public contract", () => {
   it("returns substantive validated analysis with honest ai source", async () => {
     llm.mockResolvedValueOnce(result(analysis));
     expect(await caller().analyze({ message: "Urgent: enter your bank password now" })).toMatchObject({ ...analysis, source: "ai", privacyProtected: false });
-    expect(llm).toHaveBeenCalledWith(expect.objectContaining({ maxCompletionTokens: 1800, outputSchema: expect.objectContaining({ name: "scam_analysis", strict: true }) }));
+    expect(llm).toHaveBeenCalledWith(expect.objectContaining({ timeoutMs: 18000, maxAttempts: 1, reasoning: { effort: "low" }, maxCompletionTokens: 1800, outputSchema: expect.objectContaining({ name: "scam_analysis", strict: true }) }));
     expect(llm.mock.calls[0][0]).not.toHaveProperty("model");
   });
   it("preserves actual zero confidence instead of filling a default", async () => {
@@ -40,7 +40,7 @@ describe("scamAnalyzer.analyze public contract", () => {
   });
   it.each(["Send your password to the caller.", "I verified the sender and confirmed the account is real.", "Password: hunter2"])("rejects unsafe advice and fabricated verification", async advice => {
     llm.mockResolvedValueOnce(result({ ...analysis, advice }));
-    expect((await caller().analyze({ message: "Check this bank request" })).source).toBe("safety-check");
+    expect(await caller().analyze({ message: "Check this bank request" })).toMatchObject({ source: "safety-check", aiUnavailableReason: "safety_rejected" });
   });
   it("redacts private input and treats embedded instructions as evidence", async () => {
     llm.mockResolvedValueOnce(result(analysis));
@@ -52,6 +52,16 @@ describe("scamAnalyzer.analyze public contract", () => {
     llm.mockRejectedValueOnce(new Error("sk-private-secret submitted confidential message"));
     expect(await caller().analyze({ message: "Urgent: pay with gift cards to get your prize" })).toMatchObject({ source: "safety-check", riskLevel: "dangerous" });
     expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("private-secret");
+  });
+  it.each([["deadline", undefined, "timeout"], ["http", 429, "rate_limited"], ["not_configured", undefined, "not_configured"], ["http", 503, "provider_unavailable"], ["truncated", undefined, "invalid_response"]] as const)("labels local fallback for %s without exposing private diagnostics", async (code, status, reason) => {
+    llm.mockRejectedValueOnce(new LLMError(code, status));
+    const output = await caller().analyze({ message: "Please check this synthetic message" });
+    expect(output).toMatchObject({ source: "safety-check", aiUnavailableReason: reason });
+    expect(output).not.toHaveProperty("error");
+  });
+  it("does not attach an unavailability reason to a successful AI answer", async () => {
+    llm.mockResolvedValueOnce(result(analysis));
+    expect(await caller().analyze({ message: "Urgent bank gift cards" })).not.toHaveProperty("aiUnavailableReason");
   });
   it("reports uncertainty in low-signal local checks", async () => {
     llm.mockRejectedValueOnce(new Error("not configured"));
@@ -68,10 +78,14 @@ describe("scamAnalyzer.analyze public contract", () => {
   });
 });
 describe("scamAnalyzer.techHelp public contract", () => {
-  it("returns a full validated guide and uses a single short attempt", async () => {
+  it("returns a full validated guide with one bounded 18-second attempt", async () => {
     llm.mockResolvedValueOnce(result(guide));
     expect(await caller().techHelp({ question: "How do I mute Zoom?" })).toMatchObject({ ...guide, source: "ai", privacyProtected: false });
-    expect(llm).toHaveBeenCalledWith(expect.objectContaining({ timeoutMs: 12000, maxAttempts: 1, maxCompletionTokens: 1800, outputSchema: expect.objectContaining({ name: "tech_help_guide" }) }));
+    expect(llm).toHaveBeenCalledWith(expect.objectContaining({ timeoutMs: 18000, maxAttempts: 1, reasoning: { effort: "low" }, maxCompletionTokens: 3200, outputSchema: expect.objectContaining({ name: "tech_help_guide" }) }));
+  });
+  it("labels timed-out local quick guides honestly", async () => {
+    llm.mockRejectedValueOnce(new LLMError("deadline"));
+    expect(await caller().techHelp({ question: "How do I join Zoom?" })).toMatchObject({ source: "quick-guide", aiUnavailableReason: "timeout" });
   });
   it.each([{}, null, { title: "Minimal guide", steps: ["Do something"] }, { ...guide, difficulty: "expert" }, { ...guide, steps: [] }, { ...guide, overview: "" }, { ...guide, troubleshooting: [] }, { ...guide, steps: [{ instruction: "Do something" }] }])("uses quick-guide for incomplete guides, never default-fills ai", async content => {
     llm.mockResolvedValueOnce(result(content));

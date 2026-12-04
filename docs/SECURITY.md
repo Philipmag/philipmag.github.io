@@ -36,7 +36,7 @@ The application does not automatically visit, fetch, click, or execute links fro
 
 ## Deadlines, rate limiting, and abuse boundaries
 
-The OpenRouter transport has a total default deadline of 18 seconds, capped at 20 seconds, covering attempts and response parsing. Technology help uses 12 seconds. Public AI calls use one attempt; explicitly configured transport retries are capped at two within the same deadline, and `Retry-After` is respected only when it fits. Failures produce sanitized diagnostic codes rather than retaining upstream bodies or raw exceptions. SMTP has a separate 12-second total bound.
+The OpenRouter transport has a total default deadline of 18 seconds, capped at 20 seconds, covering attempts and response parsing. Both public AI tools use one 18-second attempt; technology help was raised from 12 seconds after an actual free-provider timeout. Explicitly configured transport retries remain capped at two within the same deadline, and `Retry-After` is respected only when it fits. Failures produce sanitized diagnostic codes rather than retaining upstream bodies or raw exceptions. Local responses contain only a fixed availability category, never raw provider text. SMTP has a separate 12-second total bound.
 
 Both AI tools share an **in-memory limit of eight requests per network identifier per ten-minute window, per app process**, with a cap of 10,000 tracked clients. The limit also applies when the tools return local guidance. It reduces casual capacity exhaustion; it is not a distributed quota, user identity check, or protection against changing IP addresses. Shared networks can group unrelated users, restart clears counters, and each replica has its own buckets.
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { invokeLLM, safeLLMDiagnostic } from "./llm";
+import { invokeLLM, LLMError, safeAIUnavailableReason, safeLLMDiagnostic } from "./llm";
 const messages = [{ role: "user" as const, content: "Hello" }];
 function completion(content: unknown = "Hello", finish_reason = "stop") {
   return new Response(JSON.stringify({ id: "test", created: 1, model: "test", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason }] }), { status: 200 });
@@ -27,6 +27,11 @@ describe("OpenRouter-only HTTP client", () => {
     const fetchMock = vi.fn().mockResolvedValue(completion()); vi.stubGlobal("fetch", fetchMock);
     await invokeLLM({ messages });
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe("openai/example");
+  });
+  it("forwards an explicit low reasoning budget without changing schema or token cap", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(completion('{"answer":"yes"}')); vi.stubGlobal("fetch", fetchMock);
+    await invokeLLM({ messages, outputSchema: schema, maxCompletionTokens: 1800, reasoning: { effort: "low" } });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ reasoning: { effort: "low" }, max_tokens: 1800, provider: { require_parameters: true }, response_format: { type: "json_schema", json_schema: schema } });
   });
   it("does not make a network call without OpenRouter credentials", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "");
@@ -101,8 +106,26 @@ describe("OpenRouter-only HTTP client", () => {
     await expect(invokeLLM({ messages, outputSchema: { name: "bad", schema: { type: "invalid" } } })).rejects.toThrow("invalid_request");
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it.each(["length", "content_filter", "error"])("rejects truncated or refused output (%s)", async reason => {
+  it.each([["length", "truncated"], ["content_filter", "refused"], ["error", "invalid_response"]])("categorically rejects truncated or refused output (%s)", async (reason, code) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(completion("some text", reason)));
-    await expect(invokeLLM({ messages })).rejects.toThrow("invalid_response");
+    await expect(invokeLLM({ messages })).rejects.toMatchObject({ code });
+  });
+  it("distinguishes empty output without accepting reasoning as an answer", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(completion("")));
+    await expect(invokeLLM({ messages })).rejects.toMatchObject({ code: "empty_output" });
+  });
+  it.each([
+    ["not_configured", undefined, "not_configured"], ["invalid_request", undefined, "configuration_error"],
+    ["http", 401, "configuration_error"], ["http", 402, "configuration_error"], ["http", 404, "configuration_error"],
+    ["http", 429, "rate_limited"], ["upstream", 429, "rate_limited"], ["deadline", undefined, "timeout"],
+    ["network", undefined, "provider_unavailable"], ["http", 503, "provider_unavailable"],
+    ["invalid_output", undefined, "invalid_response"], ["empty_output", undefined, "invalid_response"],
+    ["truncated", undefined, "invalid_response"], ["refused", undefined, "invalid_response"],
+    ["safety_rejected", undefined, "safety_rejected"],
+  ] as const)("maps %s / %s to the safe public category %s", (code, status, reason) => {
+    expect(safeAIUnavailableReason(new LLMError(code, status))).toBe(reason);
+  });
+  it("never exposes unknown exception data in a public availability reason", () => {
+    expect(safeAIUnavailableReason(new Error("fake-test-key private submitted text"))).toBe("invalid_response");
   });
 });

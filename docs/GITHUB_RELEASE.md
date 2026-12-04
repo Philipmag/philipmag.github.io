@@ -2,6 +2,8 @@
 
 The standalone redesign is prepared for `Philipmag/philipmag.github.io` on the draft review branch `sync/digital-guardians-2026-11-25`. It runs independently of Manus and uses OpenRouter as its only AI transport. Publication is paused until the owner's review; this branch must not be merged or deployed as part of the current revision.
 
+On 4 December, draft PR #1 was confirmed open and still in draft, with `main` unchanged at `306a3f4e19eb5f94847408fda64437091ebab7e3`. The reference-led rebuild and API repair are being synchronized as source-only review changes. The earlier rejected local workflow commit is preserved separately and is not included in that push. Active workflow files are retained from public history; full Node22/default-off Pages recipes remain in `config/github-actions/`. This pass does not reassert that the owner's reported permission/source changes succeeded, and does not merge or publish.
+
 ## GitHub authorization status
 
 On 27 November 2026, the connected `manus-connector` GitHub App was verified as enabled and able to read the repository and push ordinary source changes. Its installation permission list includes `administration:write` and `contents:write`, but contains neither `workflows` nor `pages`. GitHub rejected the Pages source update with HTTP 403, `Resource not accessible by integration`; its response identifies `pages:write,administration:write` as required permissions. Earlier workflow-file pushes were also rejected for missing `workflows` permission. Repository-owner status does not override an App token's narrower permissions.

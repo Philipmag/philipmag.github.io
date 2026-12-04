@@ -6,7 +6,9 @@ Practical online-safety education for older adults in **Peterborough, Ontario**.
 
 **[Repository](https://github.com/Philipmag/philipmag.github.io)** · **[Standalone architecture and deployment](docs/STANDALONE.md)** · **[Security and privacy](docs/SECURITY.md)**
 
-**Release status:** this redesign is available on [`sync/digital-guardians-2026-11-25`](https://github.com/Philipmag/philipmag.github.io/tree/sync/digital-guardians-2026-11-25). Main/Pages publication requires the repository owner to install the included workflow recipes and change the Pages build source. The current connector cannot write workflow files or Pages settings. See [GitHub release steps](docs/GITHUB_RELEASE.md).
+**Review status:** the 4 December reference-led rebuild and API repair are review changes, not an authorized production publication. Source revisions are collected in [draft PR #1](https://github.com/Philipmag/philipmag.github.io/pull/1) on [`sync/digital-guardians-2026-11-25`](https://github.com/Philipmag/philipmag.github.io/tree/sync/digital-guardians-2026-11-25). No merge, Pages deployment or domain cutover is authorized. Owner workflow setup remains separate; see the dated [GitHub release steps](docs/GITHUB_RELEASE.md).
+
+The [design audit](docs/DESIGN_AUDIT.md) explains the original navy/cobalt, mint and coral design inspired by 100xEngineers' layout patterns. The [API repair record](docs/API_FIX_2026-12-04.md) documents the confirmed production same-origin 403 behind TLS termination, strict canonical-host repair, real OpenRouter verification, and remaining free-provider limits. Public production must receive an approved release before these fixes take effect there.
 
 The standalone application needs no Manus runtime providers, OAuth, or platform account. OpenRouter is its only AI integration, and even that is optional. This describes the source and runtime architecture, not the project's development provenance or current hosting: **the existing [www.digitalguards.ca](https://www.digitalguards.ca) site remains on Manus until a separately authorized publish or domain migration.** No independent production backend or domain switch is claimed here.
 
@@ -15,7 +17,7 @@ The standalone application needs no Manus runtime providers, OAuth, or platform 
 - **Message check and technology help:** plain-language, structured OpenRouter responses with validation, bounded requests, and clearly labelled local fallback guidance. Neither mode verifies identities, visits suspicious links, or changes a user's device.
 - **Learning guides:** email basics, passwords, spotting scams, and safe browsing, with quizzes and immediate feedback. Guides need neither AI nor a database.
 - **Community resources:** original training downloads and a manually controlled workshop slideshow. Calendar registration and personal-training requests use optional MySQL persistence; contact delivery uses optional SMTP.
-- **Reading-first design:** restrained navy, cobalt and ice-blue surfaces, the preserved Digital Guardians crest, generous text, numbered steps, keyboard focus, and text-size and contrast controls. A lightweight hero web animation has a pause control and static accessibility/mobile fallbacks; original workshop photos remain manually advanced. These are implementation choices, not a claim of independently certified accessibility compliance.
+- **Reading-first design:** bold self-hosted sans headings, navy/cobalt with mint/coral accents, an original layered safety-example hero, crisp learning pathways, native FAQs and a support-led footer. The preserved crest, generous text, numbered steps, keyboard focus, and text-size/contrast controls remain. Lightweight hero traces and card motion share a pause control and static accessibility/mobile fallbacks; original workshop photos remain manually advanced. These are implementation choices, not a claim of independently certified accessibility compliance.
 
 The café and library scenes are labelled **AI-generated illustrations**, not real participant photographs or evidence of program impact. Original workshop media and training materials were supplied by the program owner and retain their captions and content.
 
@@ -35,7 +37,7 @@ pnpm dev
 
 Open `http://localhost:3000` unless you set another `PORT`. The template is secret-free; keep your local `.env` out of Git.
 
-Leave `OPENROUTER_API_KEY` blank to try the no-provider mode. The Node server supplies local precautionary checklists and quick guides without contacting OpenRouter; they are **not live AI assessments**. For live AI, set `OPENROUTER_API_KEY` only in the server environment. `OPENROUTER_MODEL` defaults to `openrouter/free` and can be changed to another compatible OpenRouter model. Never place the key in browser code or a `VITE_*` variable.
+Leave `OPENROUTER_API_KEY` blank to try the no-provider mode. The Node server supplies local wording-based safety checks and quick guides without contacting OpenRouter; they are **not live AI assessments** and cannot verify a sender. Fallbacks include a safe categorical reason, translated in the UI into configuration, usage-limit, timeout or response-check explanations. For live AI, set `OPENROUTER_API_KEY` only in the server environment. `OPENROUTER_MODEL` defaults to `openrouter/free` and can be changed to another compatible OpenRouter model. Never place the key in browser code or a `VITE_*` variable.
 
 No login, database, or SMTP configuration is needed for the guides or AI tools. Without MySQL, calendar/training services report unavailable rather than pretending to save a request. Without SMTP, contact reports that the message was not delivered or saved and offers direct contact alternatives.
 

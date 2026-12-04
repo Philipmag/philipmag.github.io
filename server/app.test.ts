@@ -1,8 +1,19 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { createServer, type Server } from "node:http";
+import { createServer, request, type Server } from "node:http";
 import { createApp } from "./app";
 let server: Server;
 let base: string;
+// Node fetch overwrites Host; use HTTP directly to simulate TLS-proxy requests.
+function proxyRequest(headers: Record<string, string>, body?: string) {
+  return new Promise<{ status: number; body: any; cacheControl: string | undefined }>((resolve, reject) => {
+    const req = request(`${base}${body ? "/api/trpc/scamAnalyzer.analyze" : "/api/health"}`, { method: body ? "POST" : "GET", headers }, res => {
+      let text = "";
+      res.setEncoding("utf8"); res.on("data", chunk => { text += chunk; });
+      res.on("end", () => { resolve({ status: res.statusCode!, body: JSON.parse(text), cacheControl: res.headers["cache-control"] }); });
+    });
+    req.on("error", reject); req.end(body);
+  });
+}
 afterEach(() => vi.unstubAllEnvs());
 beforeAll(async () => {
   server = createServer(createApp());
@@ -36,6 +47,30 @@ describe("standalone HTTP API", () => {
     expect((await fetch(`${base}/api/health`, { headers: { origin: base.replace("http:", "https:") } })).status).toBe(403);
     vi.stubEnv("APP_ORIGIN", "https://configured.example");
     expect((await fetch(`${base}/api/health`, { headers: { origin: "https://configured.example" } })).status).toBe(200);
+  });
+  it.each(["digitalguards.ca", "www.digitalguards.ca"])("reaches input validation behind production TLS for %s", async host => {
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("APP_ORIGIN", "");
+    const response = await proxyRequest({ host, origin: `https://${host}`, "content-type": "application/json", "sec-fetch-site": "same-origin" }, JSON.stringify({ json: { message: "" } }));
+    expect(response.status).toBe(400);
+    expect(response.body.error.json.data.code).toBe("BAD_REQUEST");
+    expect(response.cacheControl).toBe("no-store");
+  });
+  it.each([
+    ["www.digitalguards.ca", "https://digitalguards.ca"],
+    ["attacker.example", "https://www.digitalguards.ca"],
+    ["www.digitalguards.ca.attacker.example", "https://www.digitalguards.ca.attacker.example"],
+    ["www.digitalguards.ca:443", "https://www.digitalguards.ca"],
+    ["www.digitalguards.ca:444", "https://www.digitalguards.ca:444"],
+    ["custom.example", "https://custom.example"],
+  ])("rejects unconfigured production TLS mismatch %s / %s", async (host, origin) => {
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("APP_ORIGIN", "");
+    expect((await proxyRequest({ host, origin, "x-forwarded-proto": "https", "x-forwarded-host": "www.digitalguards.ca" })).status).toBe(403);
+  });
+  it("does not bypass explicit APP_ORIGIN or cross-site protections for canonical hosts", async () => {
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("APP_ORIGIN", "https://configured.example");
+    expect((await proxyRequest({ host: "www.digitalguards.ca", origin: "https://www.digitalguards.ca" })).status).toBe(403);
+    vi.stubEnv("APP_ORIGIN", "");
+    expect((await proxyRequest({ host: "www.digitalguards.ca", origin: "https://www.digitalguards.ca", "sec-fetch-site": "cross-site" })).status).toBe(403);
   });
   it("rejects form POSTs", async () => {
     expect((await fetch(`${base}/api/trpc/contact.submit`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "name=test" })).status).toBe(415);

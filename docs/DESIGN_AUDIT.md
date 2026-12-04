@@ -1,102 +1,123 @@
-# Digital Guardians: Unslop audit and standalone migration
+# Digital Guardians: reference-led frontend rebuild
 
-27 November 2026 · Prepared by Manus AI
+4 December 2026 · Frontend implementation audit
 
-Digital Guardians now has a reading-first interface and a portable React/Node application. The redesign preserves its Peterborough, Ontario identity, crest, teaching guides, quizzes, original workshop photographs and four training downloads. OpenRouter is the only AI transport. A recruiter can install and run the project without a Manus account, database, mail service or AI key.
+## Scope and reference
 
-## What the audit changed
+This revision is an original, substantial frontend rebuild for Digital Guardians, a free online-safety and everyday-technology learning service for older adults in Peterborough, Ontario. It adapts the **layout patterns**, not the brand or content, of the supplied 100xEngineers screenshots and [reference examination notes](REFERENCE_REBUILD_2026-12-04.md). No browser was used during this delegated implementation.
 
-The previous hero, analyzer and footer used cobalt gradients, coloured glows, clay surfaces and carved headlines. Shimmering textareas and automatically advancing workshop photographs added motion without helping a visitor complete a task. Small privacy text competed with bright decorative elements. Repeated surreal imagery did not clearly distinguish illustration from actual participants. The first reading-first pass removed those effects and used warm paper and navy; the latest user direction restores the blue identity and explicitly asks for a live web background, without restoring the glow-heavy treatment.
+The reference contributes an off-white canvas, compact header, dark utility strip, oversized bold sans headline with solid-colour emphasis, right-hand animated card composition, strong contrast bands, square bordered cards, learning pathways, and closing FAQs. No reference logo, photograph, testimonial, review, claim, deadline, countdown, or code was copied. This rebuild uses the existing Digital Guardians crest, local media, product functions and actual contact details.
 
-The current revision uses deep navy in the hero and footer, cobalt for primary actions, and ice-tinted neutral reading surfaces. One sparse, hero-bounded SVG network is the exception to Unslop's default against continuous decorative motion. This exception follows the user's explicit request, not a claim that the network is essential, a real-time feed, or evidence of live AI availability.
+## Five-line direction
 
-The source also depended on platform OAuth, storage delivery and model helpers. Some service paths could suggest successful delivery or persistence without a confirmed external operation. Metadata named Barrie rather than Peterborough, and the fraud collection could be mistaken for current reporting. These were corrected or explicitly qualified.
+**Product:** patient online-safety and everyday technology guidance for older adults in Peterborough, Ontario.
 
-## Direction
+**Character:** assured, neighbourly, hands-on.
 
-**Product:** practical cybersecurity and digital-inclusion education for older adults in Peterborough, Ontario.
+**World:** community learning tables, clear notes, familiar devices, and practical safety habits.
 
-**Character:** patient, practical and neighbourly.
+**Moments:** a café guidance scene with layered, explicitly labelled example-safety cards; and a full-width, clearly sourced message-checking and tech-help workspace.
 
-**World:** a connected community café or library, expressed through deep navy `#0c2342`, cobalt `#2457c5`, ice `#eaf2ff`, neutral reading surfaces `#f6f8fb` / `#ffffff`, and the existing crest. Body ink `#162b46` and secondary text `#526176` remain readable on light content areas; navy sections use ice and `#c3d2e8` text.
+**Signature:** small bordered step-number tabs, paired with a restrained pausable connection trace in the hero practice panel.
 
-**Moments:** a café guidance illustration in the split hero and a library learning illustration beside the guide list. A sparse, low-contrast web at the hero's edges supplies the requested live background without drawing over copy or changing the images.
+## Audit and intentional changes
 
-**Signature:** simple step numbers and horizontal rules that connect the learning guides, helper instructions and emergency actions.
+The earlier reading-first version had already removed the original gradients, glows, shimmer, automatic workshop-photo advance and unverifiable success messages. Those safeguards remain. This pass addresses the gap between that restrained version and the user's stronger visual direction:
 
-## The nine design passes
+| Previous condition                                         | Rebuild treatment                                                                                                                   |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Dark hero with Georgia display type                        | Off-white hero, self-hosted DM Sans display at roughly 70px on wide desktop and weight 750, navy type and solid cobalt emphasis     |
+| Photo-only hero did not demonstrate the service            | Existing café illustration paired with an example message, a pause reminder and an independent-verification step                    |
+| Similar light sections lacked editorial rhythm             | Mint promise strip, ice helper workspace, dark process band, light learning/training sections and coral reporting emphasis          |
+| Guide list was useful but visually undifferentiated        | Four substantive bordered learning-path cards, preserving all four guide routes and reading times                                   |
+| Analyzer did not feel like the main working surface        | Larger container, two-column heading and privacy notice, numbered input/result panels, larger textarea and full-width submit action |
+| Footer began as a directory                                | Support-led closing heading and contact CTA, then resource navigation and the genuine email/phone                                   |
+| Repeated safety/accessibility questions required inference | Six native disclosure FAQs on cost, AI limits, privacy, unavailable AI, Peterborough support and reading settings                   |
 
-1. **Spacing:** consistent panel padding, generous section spacing and a bounded reading layout replaced uneven decorative stacking.
-2. **Colour:** navy hero/footer anchors and cobalt actions restore the blue identity; ice-tinted neutrals keep guides and forms calm. There are no hue gradients, glows, coloured shadows or text effects.
-3. **Icons:** quiet Lucide line icons support actions without filling every title or card with decoration.
-4. **Copy:** shorter labels, patient explanations and real availability messages replaced hype and unsupported privacy guarantees. Peterborough and the correct email/phone remain consistent.
-5. **Type:** self-hosted DM Sans serves the interface; Georgia gives the hero a restrained editorial character. The default body is 18px, with persistent text-size and high-contrast controls.
-6. **Layout:** the asymmetric hero gives words and imagery clear space. Mobile stacks in reading order. Existing homepage section order and guide content remain intact.
-7. **Details:** keyboard focus, labels, main-content targets, touchable controls and visible errors remain available. Contact and calendar success depend on actual service outcomes.
-8. **Visuals:** two optimized WebP illustrations replace repeated surreal scenes. Each is explicitly captioned as AI-generated, not documented participants. The preserved workshop photographs use manual previous/next controls.
-9. **Motion:** the latest request restores only a bounded hero network. Fixed nodes/edges stay still; three small traces travel slowly along existing edges using CSS transforms. No WebGL, canvas, additional package, random particle generation, pointer tracking, polling or per-frame React updates were added. Hide-until-scrolled entrances, shimmering fields, breathing glows and photo auto-advance remain absent.
+## Visual system and the nine passes
 
-These changes adapt the supplied Unslop method by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under **CC BY 4.0**, with the user-requested looping-motion exception above. They are not a claim of independently certified accessibility compliance. [1]
+1. **Spacing:** the implementation uses a 4px-based rhythm, 32px desktop page edges, 20px narrow edges, 24–40px card/workspace padding, and 96px desktop / 56px mobile section spacing. The workspace and learning cards fill the available content width rather than shrinking into a marketing mockup.
+2. **Colour:** navy `#0c2342` and cobalt `#2457c5` anchor the identity. Off-white `#f8f9f7`, white and ice `#eaf2ff` carry reading content. Mint `#bdebdc` signals calm learning/next steps; coral `#f5af96` marks pause-and-check moments. Both light accents use navy ink. There are no hue gradients, glows, text effects or backdrop blurs.
+3. **Icons:** the existing Lucide set supports actual actions and the teaching example, rather than decorating every card title. Presentational icons are hidden from assistive technology where their accompanying text supplies the meaning.
+4. **Copy:** the hero names familiar tasks; the practice panel is labelled **“A practice example, not a live check”** and **“Example message.”** It is not fabricated participant activity, a testimonial, or analyzer output. No new participation counts, guarantees or service claims were invented.
+5. **Type:** the self-hosted variable DM Sans font stays. Georgia is removed from the hero. Large, bold sans typography is an explicit user override of Unslop's default lighter-weight treatment. Body text remains 18px with persistent 20px/22px options; input and privacy text remain at the reading size.
+6. **Layout:** an asymmetric hero gives text and the practice panel separate reading space. The existing homepage sections retain their sequence; FAQs are appended after emergency guidance. On narrow screens, working surfaces and multi-column content stack in reading order.
+7. **Details:** restrained square/4px corners, bordered step tabs, complete button/field states and visible focus replace soft generic card treatment. The mobile navigation returns focus to its trigger on Escape. Native FAQ disclosures work without custom animation or an accordion dependency.
+8. **Visuals:** no media was generated or replaced. The café and library illustrations stay labelled illustrative AI-generated scenes, not documented participants. Original workshop photographs retain manual previous/next controls and no watermark. Downloads and local asset delivery are unchanged.
+9. **Motion:** slow connection traces and a maximum 4px vertical teaching-card drift live only in the hero practice panel. They share the same environmental/user pause policy. No package, canvas, WebGL, pointer tracking, random particles, polling, per-frame React updates, heavy visual filter, or scroll-jacking was introduced.
 
-## Hero motion and fallback contract
+This applies the craft principles of Unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), **CC BY 4.0**, with the user's explicit exceptions for bold display type and restrained continuous hero animation. It does not copy the skill's examples or third-party implementation code.
 
-`src/components/HeroNetwork.tsx` is mounted only inside the homepage hero. Its SVG is decorative (`aria-hidden`, not keyboard-focusable); essential copy, images and links remain ordinary HTML. Artwork is clipped to the hero, cannot intercept pointer events, and uses no blur or visual filters. Solid navy behind the text and image caption prevents the background's state from affecting their contrast. A native button with a 44px minimum height provides **Pause background** / **Resume background**, with an explicit accessible action label and visible keyboard focus.
+## Analyzer preservation contract
 
-The initial render is static. Motion becomes eligible only after browser capability and visibility checks. Reduced-motion preference, widths at or below 900px, the site's saved high-contrast mode, OS forced colours or increased contrast all prevent animation. Narrow screens and reduced-motion mode retain static network geometry without moving traces; high-contrast/forced-colour modes omit the decorative artwork entirely. Missing media-query change support or IntersectionObserver leaves the same static fallback.
+The frontend keeps both existing tRPC mutation paths, trimmed input payloads, mode-switch/reset behavior, input length limits, loading/error states, copy/share behavior and data rendering. The backend transport/API is owned by the separate backend task; no server transport, runtime configuration or package file was changed by this frontend work.
 
-IntersectionObserver pauses the CSS animations when the hero is offscreen; the Page Visibility event pauses them when the document is hidden. Neither changes a user's explicit pause preference. Animation play state preserves its current position during these temporary pauses. Observer and preference/visibility listeners are disconnected on unmount. CSS independently disables motion for narrow, reduced-motion and contrast modes, so React timing does not gate those fallbacks. The network is unrelated to the AI backend and also works as a visual enhancement in the static-preview build.
+The following safety boundaries remain prominent:
 
-The navy footer includes a discreet **Site design · ScaffoldStudioCo** credit. The crest, natural illustrations, original participant/workshop photographs and downloads were not altered or watermarked.
+- Text may be processed by **OpenRouter and its AI provider**; remove private details before submission.
+- Automatic redaction can miss sensitive details and is not a privacy guarantee.
+- AI can be wrong and cannot establish that a message is safe or genuine.
+- Model-reported confidence is not a measured guarantee of accuracy.
+- Local safety-check results are **wording-based checks, not live AI**; they cannot verify the sender or confirm safety. Parent integration adds category-based configuration, usage-limit, timeout and response/safety-check explanations without exposing upstream errors.
+- Local quick guides are **not personalised AI answers**.
+- GitHub Pages is explicitly a design preview with no live AI. Its input/submit remain disabled and the submit handler returns before mutation.
+- Result updates retain `aria-live="polite"` and busy status. Public feedback never labels local output as AI.
 
-## Image briefs and portable assets
+The stronger empty-state wording is **“A place to pause, not a guarantee.”** Backend response diagnostics may be integrated by the parent after this frontend handoff; they should remain secondary to source labels and should never disclose submitted text, upstream bodies or credentials.
 
-The café brief called for a natural, documentary-style scene of an older adult and friendly guide sharing a tablet at a café table, with ordinary daylight, believable people and no luminous stars, floating interface or text overlay. The library brief called for older adults learning together around a library table, with a patient facilitator, practical devices and a warm everyday setting. These are creative briefs, not claims that the people or scenes document Digital Guardians events.
+## Motion and accessibility contract
 
-The café and library assets are approximately 83 KB and 72 KB respectively. The crest, original workshop photographs, self-hosted font and four unchanged PPTX downloads are served locally under `/media/`. The media folder is approximately 11 MB; training downloads account for most of it. Provenance and font licensing are recorded in [media credits](../media/CREDITS.md).
+`HeroNetwork` retains the existing pure eligibility policy and event-driven lifecycle. The initial render is static. Motion starts only with media-query change support and IntersectionObserver, on a wide screen, without reduced-motion/high-contrast/forced-colour preferences, while visible and in view, and when the user has not paused it.
 
-## Independent engineering
+A native 44px-minimum button says **Pause animation / Resume animation** and controls the entire practice-panel frame. The frame's `data-running` state controls both CSS traces and card drift. Scrolling offscreen or hiding the tab pauses CSS play state without discarding an explicit user pause. Listeners and observers are cleaned up on unmount.
 
-The fixed server-side endpoint is `https://openrouter.ai/api/v1/chat/completions`. The API key never belongs in a browser bundle. Returned JSON is independently checked with Ajv and Zod, followed by bounded output and safety checks. Requests have total deadlines; diagnostics do not retain upstream bodies, submitted text or credentials. Structured output support is provider-dependent, so validation remains necessary. [2]
+Widths at or below 900px and reduced motion disable card motion and moving traces. Saved high contrast and OS contrast/forced colours remove decorative geometry. Meaningful copy, teaching cards, image captions and calls to action remain normal HTML in every mode. CSS safeguards apply independently of React timing. Text remains on solid surfaces, not over the network or an uncontrolled image. High-contrast hover styling for the footer action is explicitly kept readable.
 
-The default `openrouter/free` router chooses among available compatible free models. Model availability, output quality and latency can vary. [3] During final testing, some provider completions were rejected and the UI correctly showed a local safety checklist or quick guide, not fabricated AI success. The analyzer budget was increased from 900 to 1800 tokens while retaining the same total deadline; reasoning can share this budget with the visible answer. This is a bounded-output improvement, not a guarantee that every free model will respond successfully. [4]
+These are implementation safeguards and automated-source evidence, not a claim of certified accessibility compliance. The existing text-size/contrast control remains available at narrow sizes. Final rendered-device checks are still required.
 
-Manus OAuth, runtime plugins, storage proxy, built-in notifications and direct NVIDIA integration were removed. Optional MySQL supports durable registrations and training requests; optional SMTP supports contact and notifications. No live database writes, migrations or SMTP sends were performed. Obsolete seed scripts, including a destructive fixed-date example, were removed without executing them.
+## Preservation checklist
 
-## Verification evidence
+The crest, Peterborough identity, `info@digitalguards.ca`, `+1 (705) 772-5140`, four learning guides, workshop/calendar routes, archived scam reference disclosures, emergency/reporting links, quizzes, original manual workshop gallery, and four original PPTX downloads remain. All assets and the font stay local under `/media/`.
 
-The release evidence below documents the earlier standalone checkpoint, not a browser or performance measurement of this latest blue/network revision. Final full tests, production/static builds and desktop/mobile screenshots must be rerun for the revised design. The targeted revision checks are recorded separately below.
+The footer retains the discreet **Site design · ScaffoldStudioCo** credit. It is not applied to participant photographs or to controls. Asset provenance and font licensing remain in [media credits](../media/CREDITS.md).
 
-A fresh export on the public GitHub history installed with `pnpm install --frozen-lockfile`, passed TypeScript and passed **145 default tests**. Production and static-preview builds succeeded. Live checks are excluded from ordinary credential-free CI.
+## Validation evidence
 
-OpenRouter accepted the private credential check. A real structured completion passed. The real application analyzer returned an AI-labelled dangerous assessment for a synthetic gift-card scam in approximately 3 seconds after the budget change. The redesigned browser technology-help flow returned an AI-generated iPhone text-size guide with steps, troubleshooting and a safety reminder. One later free-router technology-help test returned a rejected completion and a labelled fallback; the live suite therefore is an availability check, not a deterministic reliability promise.
+For this rebuild:
 
-Desktop at 1440 × 1000 and mobile at 390 × 844 were visually reviewed. A redundant desktop menu control was corrected. The HTTPS development-preview origin issue was reproduced as HTTP 403 and fixed with an exact-host, development-only exception; strict production and explicit-origin behavior have regression coverage.
+- `pnpm check` passed after implementation and again after reviewing the shared workspace.
+- `pnpm exec vitest run server/designSystem.test.ts server/portability.test.ts` passed: **24 tests**, including **20 design tests** and **4 portability tests**.
+- Targeted Prettier formatting/checks passed on the owned frontend files and design test.
+- Targeted `git diff --check` passed on the owned tracked frontend/test files.
 
-A production Node run without AI, database or SMTP credentials served health, guide routes and local media, returned JSON 404 for unknown API paths, and returned correctly labelled no-key safety-check and quick-guide results. The compiled static preview rendered successfully; its analyzer input and submit button were disabled, and browser network entries contained no `/api/` requests. Its hashed assets, four downloads, identical `404.html` fallback and `.nojekyll` marker were checked.
+The design tests cover the new palette, bold self-hosted sans display, real source/contact preservation, static teaching-panel rendering, native FAQs, full-width workspace hooks, unchanged mutation/preview safety, local fallback honesty and event/observer cleanup guards. The motion policy test exercises all 255 blocked combinations of its eight gates, plus the eligible state and user pause/resume.
 
-### Latest blue/network revision checks
+Computed WCAG relative-luminance ratios on declared solid token pairs:
 
-`pnpm exec vitest run server/designSystem.test.ts` passed **16 tests** and `pnpm check` passed. The design suite checks blue tokens, solid text/action contrast pairs, preserved section order and content, existing accessibility settings, static server rendering, source-level cleanup/fallback guards and the pure animation eligibility policy. The policy test exercises all 255 blocked combinations of its eight gates, plus the eligible state and explicit pause/resume states. These tests do not substitute for browser interaction or observer-lifecycle testing.
+| Pair                           |   Ratio |
+| ------------------------------ | ------: |
+| Navy reading text on off-white | 14.90:1 |
+| Secondary text on ice          |  5.60:1 |
+| White on cobalt action         |  6.47:1 |
+| Ice on navy                    | 13.97:1 |
+| Secondary text on navy         | 10.27:1 |
+| Navy on mint                   | 12.05:1 |
+| Navy on coral                  |  8.58:1 |
 
-WCAG relative-luminance calculations on the declared solid token pairs give body text/background **13.44:1**, secondary text/ice-tinted section **5.60:1**, white/cobalt action **6.47:1**, ice/navy **13.97:1**, and secondary text/navy **10.27:1**. The regression test also checks the primary hover token at or above 4.5:1. These are token calculations, not a comprehensive accessibility assessment of every rendered state.
+The automated contrast test checks additional normal token pairs at 4.5:1 or higher. These calculations do not substitute for checking every rendered interaction state.
 
-No browser, Git operation, full build, live AI request or performance profile was run for this revision. No load-time, frame-rate, CPU/GPU, conversion or certification claim is made. Final visual checks should confirm the live background on a wide desktop; keyboard pause/resume; user pause remaining set after scrolling away/back or hiding/showing the tab; static behavior at 900px and below and with reduced motion; and omitted decoration with saved high contrast, increased contrast or forced colours. Production and static-preview builds should both retain the same meaningful hero content and their existing AI availability behavior.
+No browser, full production/static build, live AI request, deployment, Git commit, new imagery or package change was performed by this frontend subtask. Backend changes visible in the shared workspace belong to the separate backend task and are not evidence of this frontend's API testing. Earlier standalone release/browser observations are historical and are not claimed as validation of this rebuild.
 
-## Hosting and remaining limits
+## Parent integration and final review
 
-GitHub Pages hosts a compiled static preview only. It cannot run this Node AI API, so live AI and form submissions are disabled there. The repository's existing Pages custom domain is `digitalguards.ca`; this is not a migration of the existing Manus-hosted `www.digitalguards.ca` site.
+After integrating API diagnostics, the parent should rerun the full tests and both production/static builds. Visually review desktop, 900px breakpoint and narrow mobile; also test 22px text, saved high contrast, OS reduced motion, keyboard navigation, native FAQs, pause persistence across offscreen/hidden transitions, manual gallery controls and both analyzer modes. Check that captions and controls do not overlap or clip at enlarged text sizes. The no-browser restriction means this visual review was intentionally deferred.
 
-The full app needs an independent Node host for public live AI. Docker and Render recipes are included but are not deployed or container-tested. SMTP acceptance is not proof of inbox delivery. The AI limiter is process-local, and event capacity checking is not transactional; both need stronger shared/atomic infrastructure before scaling. No speed SLA, search-ranking improvement, uptime guarantee or formal security certification is claimed.
+GitHub Pages remains a static-preview host, not a live Node/OpenRouter deployment. A working preview is not proof that the existing production site or domain has changed. The previous standalone migration and hosting limits remain documented in [Standalone](STANDALONE.md), [Security](SECURITY.md), [GitHub release steps](GITHUB_RELEASE.md) and the [README](../README.md).
 
-See [Standalone](STANDALONE.md), [Security](SECURITY.md) and [README](../README.md) for setup, data flow and the recruiter walkthrough. The old October AI review is explicitly marked historical and superseded.
+## Completed parent review — 4 December 2026
 
-## References
+The parent reviewed rendered desktop home/resources/about pages and actual 1440px, 900px and 375px browser layouts. The 23 interaction checks passed: no horizontal overflow at normal and 22px text sizes; saved high contrast; actual teaching-card movement; pause/resume and user-pause persistence; offscreen suspension; reduced-motion static mode; hidden decorative geometry in high contrast; keyboard FAQ operation; mobile-menu Escape focus return; visible 3px textarea focus; both forms returning displayed structured guidance; and no uncaught browser errors. Hidden-tab suspension has deterministic lifecycle/policy coverage; this browser pass did not independently simulate a real tab visibility transition. No speed score, accessibility certification or whole-browser compatibility claim follows from these checks.
 
-[1]: https://github.com/heydamir/unslop "Unslop by Damir Sokolovsky, CC BY 4.0"
-[2]: https://openrouter.ai/docs/guides/features/structured-outputs "OpenRouter structured outputs"
-[3]: https://openrouter.ai/docs/guides/routing/routers/free-router "OpenRouter free-model routing"
-[4]: https://openrouter.ai/docs/guides/best-practices/reasoning-tokens "OpenRouter reasoning and output-token budgets"
+The browser scam example returned HTTP 200 with `source: ai`, a dangerous verdict, specific flags and independent-verification advice. An initial tech-help request correctly returned a local quick guide after its 12-second AI timeout. A later 18-second attempt reached the provider but its 1,800-token reply was truncated; it was rejected rather than presented as AI. The final repair increases only the guide token cap to 3,200, preserving schema/safety checks, one attempt and the bounded deadline. Provider variability remains a real limitation, not hidden by the interface.
 
-## GitHub release boundary
-
-The GitHub connector lacks workflow-write and Pages-settings permissions. The source release therefore uses the safe `sync/digital-guardians-2026-11-25` branch, with updated workflow recipes under `config/github-actions/` rather than activated by this connector. Main and live Pages publication remain pending owner action. See [GitHub release steps](GITHUB_RELEASE.md); do not mistake source publication for an independent live backend or domain migration.
+After the categorical outage UI integration, TypeScript, all 209 default tests and both production/static builds passed. Five live tests remain opt-in; the delegated production-mode live suite passed all five before the final deadline/token adjustment. Final-source test/build results and the last browser confirmation are recorded in the API repair document. Publication and domain migration remain pending owner review.

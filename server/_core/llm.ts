@@ -20,6 +20,8 @@ export type InvokeParams = {
   timeoutMs?: number;
   /** Defaults to one; at most two transient attempts within the total deadline. */
   maxAttempts?: number;
+  /** OpenRouter-normalized reasoning control; still shares max_tokens. */
+  reasoning?: { effort: "low" };
   outputSchema?: OutputSchema;
   output_schema?: OutputSchema;
   responseFormat?: ResponseFormat;
@@ -41,7 +43,7 @@ const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_TIMEOUT_MS = 18_000;
 const MAX_TIMEOUT_MS = 20_000;
 const ajv = new Ajv({ strict: false, allErrors: false, validateFormats: false });
-export type LLMFailureCode = "not_configured" | "invalid_request" | "deadline" | "network" | "http" | "upstream" | "invalid_response" | "invalid_output";
+export type LLMFailureCode = "not_configured" | "invalid_request" | "deadline" | "network" | "http" | "upstream" | "invalid_response" | "invalid_output" | "truncated" | "refused" | "empty_output" | "safety_rejected";
 /** Never retain the upstream error, body, message, request text, or credentials. */
 export class LLMError extends Error {
   constructor(readonly code: LLMFailureCode, readonly status?: number) {
@@ -51,6 +53,18 @@ export class LLMError extends Error {
 }
 export function safeLLMDiagnostic(error: unknown): string {
   return error instanceof LLMError ? error.message : "OpenRouter invalid_output";
+}
+export type AIUnavailableReason = "not_configured" | "configuration_error" | "rate_limited" | "timeout" | "provider_unavailable" | "invalid_response" | "safety_rejected";
+/** Public allowlisted categories only; never return an upstream message or status. */
+export function safeAIUnavailableReason(error: unknown): AIUnavailableReason {
+  if (!(error instanceof LLMError)) return "invalid_response";
+  if (error.code === "not_configured") return "not_configured";
+  if (error.code === "deadline") return "timeout";
+  if (error.code === "safety_rejected") return "safety_rejected";
+  if (error.status === 429) return "rate_limited";
+  if (error.code === "invalid_request" || [400, 401, 402, 403, 404].includes(error.status ?? 0)) return "configuration_error";
+  if (["network", "http", "upstream"].includes(error.code)) return "provider_unavailable";
+  return "invalid_response";
 }
 const transient = (status: number) => [408, 429, 500, 502, 503, 504].includes(status);
 const boundedInteger = (value: number | undefined, fallback: number, maximum: number) =>
@@ -91,6 +105,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     stream: false,
     provider: { require_parameters: true },
     ...(tokens ? { max_tokens: boundedInteger(tokens, 1200, 4096) } : {}),
+    ...(params.reasoning ? { reasoning: params.reasoning } : {}),
     ...(format ? { response_format: format } : {}),
   };
   const timeoutMs = boundedInteger(params.timeoutMs, DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS);
@@ -130,7 +145,10 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
           } else {
             const choice = result?.choices?.[0];
             const content = textContent(choice?.message?.content);
-            if (!content.trim() || !choice?.message || ["error", "content_filter", "length"].includes(choice.finish_reason) || choice.message.refusal) throw new LLMError("invalid_response");
+            if (choice?.finish_reason === "length") throw new LLMError("truncated");
+            if (choice?.finish_reason === "content_filter" || choice?.message?.refusal) throw new LLMError("refused");
+            if (!choice?.message || choice.finish_reason === "error") throw new LLMError("invalid_response");
+            if (!content.trim()) throw new LLMError("empty_output");
             if (format && format.type !== "text") {
               let output: unknown;
               try { output = JSON.parse(content); } catch { throw new LLMError("invalid_output"); }

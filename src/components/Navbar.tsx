@@ -1,8 +1,9 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X, ShieldCheck } from "lucide-react";
 import { AccessibilityToggle } from "./AccessibilityToggle";
 import { SITE_ASSETS } from "@/lib/siteAssets";
+
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/#learn", label: "Learn" },
@@ -10,16 +11,21 @@ const navLinks = [
   { href: "/about", label: "About" },
   { href: "/resources", label: "Resources" },
 ];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [location] = useLocation();
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setMobileOpen(false);
   }, [location]);
   useEffect(() => {
     if (!mobileOpen) return;
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        menuTrigger.current?.focus();
+      }
     };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
@@ -38,7 +44,9 @@ export default function Navbar() {
       <div className="container header-row">
         <Link href="/" className="brand" aria-label="Digital Guardians home">
           <img src={SITE_ASSETS.logo} alt="" width="44" height="48" />
-          <span>Digital Guardians</span>
+          <span>
+            Digital Guardians<small>Online safety. Together.</small>
+          </span>
         </Link>
         <nav aria-label="Main navigation" className="desktop-nav">
           {navLinks.map(link => (
@@ -54,15 +62,16 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="header-tools">
+          <AccessibilityToggle />
           <a
             href="/#analyzer"
             onClick={event => navigateHash(event, "/#analyzer")}
-            className="button button-secondary header-helper"
+            className="button header-helper"
           >
-            Try the helper
+            Check a message <ArrowRight size={18} aria-hidden="true" />
           </a>
-          <AccessibilityToggle />
           <button
+            ref={menuTrigger}
             type="button"
             className="icon-button menu-toggle"
             aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
@@ -84,7 +93,8 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-link"
+              className="nav-link"
+              aria-current={location === link.href ? "page" : undefined}
               onClick={event => navigateHash(event, link.href)}
             >
               {link.label}
@@ -92,13 +102,31 @@ export default function Navbar() {
           ))}
           <a
             href="/#analyzer"
-            className="text-link"
+            className="button"
             onClick={event => navigateHash(event, "/#analyzer")}
           >
-            Try the helper
+            Check a message <ArrowRight size={18} aria-hidden="true" />
           </a>
         </nav>
       )}
+      <div className="utility-strip">
+        <div className="container utility-row">
+          <p>
+            <ShieldCheck size={18} strokeWidth={1.5} aria-hidden="true" />
+            <span>
+              A little pause can make a big difference.{" "}
+              <strong>Verify before you act.</strong>
+            </span>
+          </p>
+          <a
+            href="/#emergency"
+            onClick={event => navigateHash(event, "/#emergency")}
+          >
+            Think you’ve been scammed?{" "}
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </header>
   );
 }

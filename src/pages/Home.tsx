@@ -15,12 +15,15 @@ import TrainingSlideshow from "@/components/TrainingSlideshow";
 import ScamAlertsFeed from "@/components/ScamAlertsFeed";
 import SEO from "@/components/SEO";
 import HeroNetwork from "@/components/HeroNetwork";
+import SafetyPracticePanel from "@/components/SafetyPracticePanel";
 import { trpc } from "@/lib/trpc";
 import { SITE_ASSETS } from "@/lib/siteAssets";
 import { IS_STATIC_PREVIEW } from "@/lib/runtime";
+import { explainAIUnavailable, type AIUnavailableReason } from "@/lib/aiStatus";
 
 type AnalysisResult = {
   source: "ai" | "safety-check";
+  aiUnavailableReason?: AIUnavailableReason;
   privacyProtected: boolean;
   riskLevel: "safe" | "suspicious" | "dangerous";
   confidence: number;
@@ -31,6 +34,7 @@ type AnalysisResult = {
 };
 type TechHelpResult = {
   source: "ai" | "quick-guide";
+  aiUnavailableReason?: AIUnavailableReason;
   privacyProtected: boolean;
   title: string;
   difficulty: "beginner" | "intermediate" | "advanced";
@@ -69,6 +73,7 @@ export default function Home() {
         <TrainingsSection />
         <AboutSection />
         <EmergencySection />
+        <FAQSection />
       </main>
       <Footer />
     </div>
@@ -77,58 +82,48 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="hero">
-      <HeroNetwork>
-        <div className="container">
-          <div className="hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow">
-                Online safety help in Peterborough, Ontario
-              </p>
-              <h1 className="hero-title">
-                Feel safer online,
-                <br />
-                one clear step
-                <br />
-                at a time
-              </h1>
-              <p className="hero-summary">
-                Practical, judgment-free support for older adults. Learn to spot
-                scams, protect your accounts, and feel more confident with
-                everyday technology.
-              </p>
-              <div className="hero-actions">
-                <a href="#analyzer" className="button">
-                  Check a message <ArrowRight size={18} />
-                </a>
-                <Link href="/calendar" className="button button-secondary">
-                  Find a workshop
-                </Link>
-              </div>
-            </div>
-            <figure className="scene">
-              <img
-                src={SITE_ASSETS.hero}
-                alt="An older adult and a friendly guide looking at a tablet together at a café table"
-                width="1200"
-                height="800"
-                fetchPriority="high"
-                loading="eager"
-                decoding="async"
-              />
-              <figcaption>
-                Friendly guidance, at your pace · Illustrative AI-generated
-                scene, not a documented participant
-              </figcaption>
-            </figure>
-          </div>
-          <div className="hero-note">
-            <span>Free guidance</span>
-            <span>No account needed</span>
-            <span>Room for every question</span>
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <p className="eyebrow">For older adults · Peterborough, Ontario</p>
+          <h1 id="hero-title" className="hero-title">
+            Feel safer
+            <br />
+            <span>online.</span>
+            <br />
+            One clear step
+            <br />
+            at a time
+          </h1>
+          <p className="hero-summary">
+            Spot a scam. Protect your accounts. Get comfortable with everyday
+            technology. Practical, judgment-free guidance, with room for every
+            question.
+          </p>
+          <div className="hero-actions">
+            <a href="#analyzer" className="button">
+              Check a message <ArrowRight size={18} aria-hidden="true" />
+            </a>
+            <Link href="/calendar" className="button button-secondary">
+              Find a workshop
+            </Link>
           </div>
         </div>
-      </HeroNetwork>
+        <HeroNetwork>
+          <SafetyPracticePanel />
+        </HeroNetwork>
+      </div>
+      <div className="hero-note">
+        <div className="container hero-note-row">
+          <span>Free guidance</span>
+          <span>No account needed</span>
+          <span>Learn at your pace</span>
+          <a href="#learn">
+            Explore the learning guides{" "}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
@@ -169,7 +164,7 @@ function AnalyzerSection() {
     setShareStatus("");
   };
   const shareText = scamResult
-    ? `Digital Guardians message check\n${riskTitles[scamResult.riskLevel]}\n${scamResult.summary}\n\nNext steps: ${scamResult.advice}\n\n${scamResult.source === "ai" ? "AI-generated guidance" : "Local precautionary guidance — not a message assessment"}. No guarantee that a message is genuine. Verify independently.`
+    ? `Digital Guardians message check\n${scamResult.source === "ai" ? riskTitles[scamResult.riskLevel] : "Pause and verify independently"}\n${scamResult.summary}\n\nNext steps: ${scamResult.advice}\n\n${scamResult.source === "ai" ? "AI-generated guidance" : "Local wording-based safety check — not live AI"}. No guarantee that a message is genuine. Verify independently.`
     : "";
   const copy = async () => {
     try {
@@ -199,19 +194,25 @@ function AnalyzerSection() {
   const error =
     mode === "scam" ? analyzeMutation.isError : techHelpMutation.isError;
   return (
-    <section id="analyzer" className="section section-tint">
+    <section
+      id="analyzer"
+      className="section analyzer-section"
+      aria-labelledby="analyzer-title"
+    >
       <div className="container">
-        <div className="section-heading">
-          <SectionLabel label="A little help with your next step" />
-          <h2>
-            Unsure about a message?
-            <br />
-            Let’s take a closer look
-          </h2>
-          <p>
-            Paste a suspicious message, or ask an everyday technology question.
-            The helper explains possible warning signs and practical next steps
-            in plain language.
+        <div className="workspace-heading">
+          <div className="section-heading">
+            <SectionLabel label="Your online safety workspace" />
+            <h2 id="analyzer-title">
+              Unsure? Let’s
+              <br />
+              take a closer look
+            </h2>
+          </div>
+          <p className="workspace-intro">
+            Check a suspicious message or ask an everyday technology question.
+            Get possible warning signs and practical next steps in plain
+            language. You stay in control of what you do next.
           </p>
         </div>
         <div id="helper-privacy" className="privacy-notice">
@@ -277,6 +278,9 @@ function AnalyzerSection() {
               onSubmit={submit}
               aria-describedby="helper-privacy"
             >
+              <p className="workspace-step">
+                <span className="step-tab">01</span> Your message or question
+              </p>
               <h3>
                 {mode === "scam"
                   ? "Does this look suspicious?"
@@ -362,6 +366,9 @@ function AnalyzerSection() {
               aria-live="polite"
               aria-busy={pending}
             >
+              <p className="workspace-step">
+                <span className="step-tab">02</span> Guidance & next steps
+              </p>
               {pending && (
                 <div role="status">
                   <h3>
@@ -370,7 +377,9 @@ function AnalyzerSection() {
                       : "Preparing your step-by-step guide"}
                   </h3>
                   <p>
-                    This may take a few seconds. Please keep this page open.
+                    This can take about 20 seconds. Please keep this page open.
+                    If live AI is unavailable, we will show clearly labelled
+                    local guidance.
                   </p>
                 </div>
               )}
@@ -389,13 +398,19 @@ function AnalyzerSection() {
                   <p className="result-source">
                     {scamResult.source === "ai"
                       ? "AI-generated guidance via OpenRouter"
-                      : "Local safety checklist · Live AI unavailable"}
+                      : "Local wording-based safety check · Live AI unavailable"}
                   </p>
                   {scamResult.source === "safety-check" && (
-                    <p className="notice notice-warning">
-                      These are precautionary steps, not an assessment of your
-                      message.
-                    </p>
+                    <div className="notice notice-warning">
+                      <p>
+                        {explainAIUnavailable(scamResult.aiUnavailableReason)}
+                      </p>
+                      <p>
+                        These warning signs come from a local wording check, not
+                        live AI. It cannot verify the sender or confirm a
+                        message is safe.
+                      </p>
+                    </div>
                   )}
                   {scamResult.privacyProtected && (
                     <p className="notice">
@@ -472,10 +487,15 @@ function AnalyzerSection() {
                       : "Local quick guide · Live AI unavailable"}
                   </p>
                   {helpResult.source === "quick-guide" && (
-                    <p className="notice">
-                      This is a local starting guide, not a personalised AI
-                      answer. Some steps may differ on your device.
-                    </p>
+                    <div className="notice">
+                      <p>
+                        {explainAIUnavailable(helpResult.aiUnavailableReason)}
+                      </p>
+                      <p>
+                        This is a local starting guide, not a personalised AI
+                        answer. Some steps may differ on your device.
+                      </p>
+                    </div>
                   )}
                   {helpResult.privacyProtected && (
                     <p className="notice">
@@ -526,7 +546,7 @@ function AnalyzerSection() {
                     <SectionLabel label="One step at a time" />
                     <h3>
                       {mode === "scam"
-                        ? "A second set of eyes, without the pressure"
+                        ? "A place to pause, not a guarantee"
                         : "Clear steps for everyday tasks"}
                     </h3>
                     <p className="text-muted-foreground">
@@ -586,11 +606,15 @@ function AnalyzerSection() {
 
 function ScamAlertsSection() {
   return (
-    <section className="section">
-      <div className="container">
+    <section className="section awareness-section">
+      <div className="container awareness-grid">
         <div className="section-heading">
           <SectionLabel label="Scam awareness" />
-          <h2>Fraud warnings to keep in mind</h2>
+          <h2>
+            Know the signs.
+            <br />
+            Not the fear.
+          </h2>
           <p>
             Read about common scam approaches affecting Canadians. This is a
             reference collection, not a live alert feed. Check the Canadian
@@ -605,7 +629,7 @@ function ScamAlertsSection() {
 
 function HowItWorksSection() {
   return (
-    <section className="section">
+    <section className="section process-section">
       <div className="container">
         <div className="section-heading">
           <SectionLabel label="How the helper works" />
@@ -627,7 +651,7 @@ function HowItWorksSection() {
             ],
           ].map(([title, description], i) => (
             <li key={title}>
-              <span className="step-number">{i + 1}</span>
+              <span className="step-tab">0{i + 1}</span>
               <h3>{title}</h3>
               <p>{description}</p>
             </li>
@@ -640,52 +664,77 @@ function HowItWorksSection() {
 
 function LearningSection() {
   return (
-    <section id="learn" className="section section-tint">
-      <div className="container learning-grid">
-        <figure className="scene">
-          <img
-            src={SITE_ASSETS.learning}
-            alt="Older adults sharing a digital learning session around a library table"
-            width="1200"
-            height="800"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            Learning together · Illustrative AI-generated scene, not documented
-            participants
-          </figcaption>
-        </figure>
-        <div>
-          <div className="section-heading">
-            <SectionLabel label="Learning centre" />
-            <h2>Learn at your own pace</h2>
-            <p>
-              Start with the topic that matters to you. Our plain-language
-              guides break each task into manageable steps.
+    <section id="learn" className="section learning-section">
+      <div className="container">
+        <div className="learning-grid">
+          <figure className="scene learning-scene">
+            <img
+              src={SITE_ASSETS.learning}
+              alt="Older adults sharing a digital learning session around a library table"
+              width="1200"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              Learning together · Illustrative AI-generated scene, not
+              documented participants
+            </figcaption>
+          </figure>
+          <div>
+            <div className="section-heading">
+              <SectionLabel label="Learning centre" />
+              <h2>Learn at your own pace</h2>
+              <p>
+                Start with the topic that matters to you. Our plain-language
+                guides break each task into manageable steps.
+              </p>
+            </div>
+            <p className="learning-note">
+              One familiar task. A few clear steps. Come back whenever you need.
             </p>
+            <Link href="/resources" className="button button-secondary">
+              Browse all resources <ArrowRight size={18} aria-hidden="true" />
+            </Link>
           </div>
+        </div>
+        <div className="pathway-grid" aria-label="Choose a learning guide">
           {[
-            ["Email basics", "8 min read", "email-basics"],
-            ["Passwords", "10 min read", "passwords"],
-            ["Spotting scams", "12 min read", "spotting-scams"],
-            ["Safe browsing", "11 min read", "safe-browsing"],
-          ].map(([title, time, slug], i) => (
-            <Link key={slug} href={`/guides/${slug}`} className="guide-link">
-              <span className="step-number">{i + 1}</span>
-              <span className="flex-1">
-                {title}
-                <small>{time}</small>
+            [
+              "Email basics",
+              "Read, reply and stay connected",
+              "8 min read",
+              "email-basics",
+            ],
+            [
+              "Passwords",
+              "Build safer account habits",
+              "10 min read",
+              "passwords",
+            ],
+            [
+              "Spotting scams",
+              "Recognise pressure and unusual requests",
+              "12 min read",
+              "spotting-scams",
+            ],
+            [
+              "Safe browsing",
+              "Find your way around the web",
+              "11 min read",
+              "safe-browsing",
+            ],
+          ].map(([title, detail, time, slug], i) => (
+            <Link key={slug} href={`/guides/${slug}`} className="pathway-card">
+              <span className="step-tab">0{i + 1}</span>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+              <span className="pathway-meta">
+                <span>{time}</span>
+                <ArrowRight size={18} aria-hidden="true" />
               </span>
-              <ArrowRight size={18} />
             </Link>
           ))}
-          <Link
-            href="/resources"
-            className="text-link inline-flex items-center gap-2 mt-6"
-          >
-            Browse all resources <ArrowRight size={18} />
-          </Link>
         </div>
       </div>
     </section>
@@ -694,7 +743,7 @@ function LearningSection() {
 
 function TrainingsSection() {
   return (
-    <section className="section">
+    <section className="section training-section">
       <div className="container learning-grid">
         <TrainingSlideshow />
         <div>
@@ -740,6 +789,10 @@ function TrainingsSection() {
           >
             View training materials <ArrowRight size={18} />
           </Link>
+          <Link href="/calendar" className="button training-action">
+            Find a community workshop{" "}
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>
@@ -748,7 +801,7 @@ function TrainingsSection() {
 
 function AboutSection() {
   return (
-    <section id="about" className="section">
+    <section id="about" className="section about-section">
       <div className="container">
         <div className="section-heading">
           <SectionLabel label="About Digital Guardians" />
@@ -788,7 +841,7 @@ function AboutSection() {
 
 function EmergencySection() {
   return (
-    <section id="emergency" className="section section-tint">
+    <section id="emergency" className="section emergency-section">
       <div className="container learning-grid">
         <div>
           <div className="section-heading">
@@ -829,7 +882,7 @@ function EmergencySection() {
             ))}
           </ol>
         </div>
-        <div className="panel">
+        <div className="panel reporting-panel">
           <h3 className="mb-6">Where to report</h3>
           <a
             className="guide-link"
@@ -863,9 +916,101 @@ function EmergencySection() {
               </small>
             </span>
           </div>
-          <Link href="/about#contact" className="text-link inline-block mt-6">
+          <Link
+            href="/about#contact"
+            className="button button-secondary reporting-action"
+          >
             Ask Digital Guardians for support
           </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FAQSection() {
+  return (
+    <section
+      id="faq"
+      className="section faq-section"
+      aria-labelledby="faq-title"
+    >
+      <div className="container faq-grid">
+        <div className="section-heading">
+          <SectionLabel label="A few helpful answers" />
+          <h2 id="faq-title">
+            Every question
+            <br />
+            is worth asking
+          </h2>
+          <p>New to the helper or the learning guides? Start here.</p>
+          <Link href="/about#contact" className="text-link faq-contact">
+            Ask us another question <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="faq-list">
+          <details>
+            <summary>Is Digital Guardians free to use?</summary>
+            <p>
+              Yes. Our online guidance, learning resources and community
+              training are free. You do not need an account to use the online
+              helper or read a guide.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Can the helper tell me a message is definitely safe?
+            </summary>
+            <p>
+              No. AI can miss warning signs or make mistakes. A result is
+              guidance, not proof that a message is genuine. Before sending
+              money or sharing information, contact the organisation using a
+              number or website you already trust.
+            </p>
+          </details>
+          <details>
+            <summary>What should I remove before pasting a message?</summary>
+            <p>
+              Remove names, addresses, passwords, banking details, government
+              IDs and verification codes. Submitted text goes to our server and
+              may be processed by OpenRouter and its AI provider. Automatic
+              redaction can miss sensitive details.
+            </p>
+          </details>
+          <details>
+            <summary>What if the live AI helper is unavailable?</summary>
+            <p>
+              The full app may show a clearly labelled local wording-based
+              safety check or quick guide, with an explanation of why live AI is
+              unavailable. That is not live AI and cannot verify a sender. The
+              GitHub Pages design preview does not run the live API; you can
+              still read the guides and download materials.
+            </p>
+          </details>
+          <details>
+            <summary>Can I get help in person in Peterborough?</summary>
+            <p>
+              Explore our{" "}
+              <Link href="/calendar" className="text-link">
+                workshop calendar
+              </Link>{" "}
+              for community training, or{" "}
+              <Link href="/about#contact" className="text-link">
+                contact Digital Guardians
+              </Link>{" "}
+              to ask about support. Bring your questions and learn at your own
+              pace.
+            </p>
+          </details>
+          <details>
+            <summary>How can I make this website easier to read?</summary>
+            <p>
+              Use the “Text size and contrast” button in the header to choose
+              larger text or high contrast. Settings are saved on this device
+              when storage is available. The hero animation can be paused and is
+              static on narrow screens or when reduced motion is preferred.
+            </p>
+          </details>
         </div>
       </div>
     </section>

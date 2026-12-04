@@ -4,6 +4,9 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "./routers";
 import { createContext } from "./_core/context";
 
+// Known public deployment only. Custom domains must set APP_ORIGIN explicitly.
+const CANONICAL_HTTPS_HOSTS = new Set(["digitalguards.ca", "www.digitalguards.ca"]);
+
 /** API middleware is independent of Vite and safe to exercise in default CI. */
 export function createApp() {
   const app = express();
@@ -30,7 +33,13 @@ export function createApp() {
         // and never when an explicit APP_ORIGIN has been configured.
         const developmentTlsPreview = process.env.NODE_ENV === "development" && !allowed &&
           incoming.protocol === "https:" && incoming.host === req.get("host");
-        if (incoming.origin !== expected && !developmentTlsPreview) { res.status(403).json({ error: "Cross-origin requests are not allowed" }); return; }
+        // Railway/Cloudflare terminate TLS before Express. Do not trust arbitrary
+        // forwarded headers or allow HTTPS for an arbitrary request Host. Permit
+        // only the exact owned origin AND matching canonical Host, without ports.
+        const canonicalProductionTls = process.env.NODE_ENV === "production" && !allowed &&
+          CANONICAL_HTTPS_HOSTS.has(incoming.host) && incoming.protocol === "https:" &&
+          incoming.host === req.get("host");
+        if (incoming.origin !== expected && !developmentTlsPreview && !canonicalProductionTls) { res.status(403).json({ error: "Cross-origin requests are not allowed" }); return; }
       } catch { res.status(403).json({ error: "Invalid request origin" }); return; }
     }
     if (req.method === "POST" && !req.is("application/json")) { res.status(415).json({ error: "Use application/json" }); return; }
